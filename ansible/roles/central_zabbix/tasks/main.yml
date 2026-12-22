@@ -1,0 +1,52 @@
+---
+- name: Install Zabbix 7.4 repository
+  ansible.builtin.apt:
+    deb: "{{ zabbix_repo_deb }}"
+
+- name: Install PostgreSQL and Zabbix 7.4 stack
+  ansible.builtin.apt:
+    name:
+      - postgresql
+      - python3-psycopg2
+      - zabbix-server-pgsql
+      - zabbix-frontend-php
+      - php8.3-pgsql
+      - zabbix-nginx-conf
+      - zabbix-sql-scripts
+      - zabbix-agent2
+    state: present
+    update_cache: true
+
+- name: Create Zabbix PostgreSQL user and database
+  become_user: postgres
+  block:
+    - community.postgresql.postgresql_user:
+        name: zabbix
+        password: "{{ zabbix_db_password }}"
+    - community.postgresql.postgresql_db:
+        name: zabbix
+        owner: zabbix
+
+- name: Import Zabbix initial schema (runs once)
+  ansible.builtin.shell: |
+    zcat /usr/share/zabbix/sql-scripts/postgresql/server.sql.gz | sudo -u zabbix psql zabbix
+    mkdir -p /var/lib/zabbix && touch /var/lib/zabbix/.schema_imported
+  args:
+    creates: /var/lib/zabbix/.schema_imported
+
+- name: Configure DBPassword in zabbix_server.conf
+  ansible.builtin.lineinfile:
+    path: /etc/zabbix/zabbix_server.conf
+    regexp: '^#?\s*DBPassword='
+    line: "DBPassword={{ zabbix_db_password }}"
+
+- name: Enable and start Zabbix services
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: restarted
+  loop:
+    - zabbix-server
+    - zabbix-agent2
+    - nginx
+    - php8.3-fpm

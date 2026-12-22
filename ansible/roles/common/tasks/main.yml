@@ -1,0 +1,27 @@
+---
+- name: Update apt cache and install base packages
+  ansible.builtin.apt:
+    name:
+      - curl
+      - wget
+      - gnupg
+      - ca-certificates
+      - apt-transport-https
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Ensure journald drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Cap systemd-journald disk usage at 200M
+  ansible.builtin.copy:
+    dest: /etc/systemd/journald.conf.d/size-limit.conf
+    mode: "0644"
+    content: |
+      [Journal]
+      SystemMaxUse=200M
+      MaxFileSec=7day
+  notify: Restart journald

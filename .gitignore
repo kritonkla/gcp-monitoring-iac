@@ -1,0 +1,19 @@
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
+.terraform.lock.hcl
+terraform.tfvars
+*.tfvars.json
+
+# Ansible
+ansible/inventory.ini
+*.retry
+
+# Credentials & Keys
+*.json
+*.pem
+*.key
+
+# Ansible Vault secrets
+**/vault.yml

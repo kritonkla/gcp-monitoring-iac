@@ -1,0 +1,12 @@
+---
+- name: Restart zabbix-agent2
+  ansible.builtin.systemd:
+    name: zabbix-agent2
+    enabled: true
+    state: restarted
+
+- name: Restart alloy
+  ansible.builtin.systemd:
+    name: alloy
+    enabled: true
+    state: restarted

@@ -1,0 +1,57 @@
+---
+- name: Install NGINX web server
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+
+- name: Ensure NGINX is enabled and running
+  ansible.builtin.systemd:
+    name: nginx
+    enabled: true
+    state: started
+
+# --- Zabbix 7.4 Agent 2 ---
+- name: Download and install Zabbix 7.4 repository package
+  ansible.builtin.apt:
+    deb: "{{ zabbix_repo_deb }}"
+
+- name: Install zabbix-agent2 from Zabbix 7.4 repo
+  ansible.builtin.apt:
+    name: zabbix-agent2
+    state: latest
+    update_cache: true
+
+- name: Deploy zabbix_agent2.conf
+  ansible.builtin.template:
+    src: zabbix_agent2.conf.j2
+    dest: /etc/zabbix/zabbix_agent2.conf
+    mode: "0644"
+  notify: Restart zabbix-agent2
+
+# --- Grafana Alloy ---
+- name: Add Grafana GPG key and APT repository
+  ansible.builtin.shell: |
+    mkdir -p /etc/apt/keyrings
+    wget -q -O - https://apt.grafana.com/gpg.key | gpg --dearmor -o /etc/apt/keyrings/grafana.gpg
+    echo "deb [signed-by=/etc/apt/keyrings/grafana.gpg] https://apt.grafana.com stable main" > /etc/apt/sources.list.d/grafana.list
+  args:
+    creates: /etc/apt/sources.list.d/grafana.list
+
+- name: Install Grafana Alloy
+  ansible.builtin.apt:
+    name: alloy
+    state: present
+    update_cache: true
+
+- name: Add alloy user to adm group to read /var/log files
+  ansible.builtin.user:
+    name: alloy
+    groups: adm
+    append: true
+
+- name: Deploy Alloy configuration
+  ansible.builtin.template:
+    src: config.alloy.j2
+    dest: /etc/alloy/config.alloy
+    mode: "0644"
+  notify: Restart alloy

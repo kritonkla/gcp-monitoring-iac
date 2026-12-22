@@ -1,0 +1,29 @@
+---
+- name: Install Grafana OSS
+  ansible.builtin.apt:
+    name: grafana
+    state: present
+
+- name: Install Alexander Zobnin Zabbix plugin
+  ansible.builtin.command: grafana cli --homepath /usr/share/grafana --pluginsDir /var/lib/grafana/plugins plugins install alexanderzobnin-zabbix-app
+  args:
+    creates: /var/lib/grafana/plugins/alexanderzobnin-zabbix-app
+
+- name: Provision Loki datasource automatically
+  ansible.builtin.copy:
+    dest: /etc/grafana/provisioning/datasources/loki.yml
+    mode: "0644"
+    content: |
+      apiVersion: 1
+      datasources:
+        - name: Loki
+          type: loki
+          access: proxy
+          url: http://localhost:{{ loki_port }}
+          isDefault: true
+
+- name: Enable and start Grafana server
+  ansible.builtin.systemd:
+    name: grafana-server
+    enabled: true
+    state: restarted

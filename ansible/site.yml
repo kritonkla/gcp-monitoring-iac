@@ -1,0 +1,20 @@
+---
+- name: Apply base hardening to all nodes
+  hosts: all
+  become: true
+  roles:
+    - common
+
+- name: Configure central-01 (Loki, Zabbix 7.4, Grafana)
+  hosts: central
+  become: true
+  roles:
+    - central_loki
+    - central_zabbix
+    - central_grafana
+
+- name: Configure target-01..03 (NGINX, Zabbix Agent 2, Alloy)
+  hosts: targets
+  become: true
+  roles:
+    - target_node

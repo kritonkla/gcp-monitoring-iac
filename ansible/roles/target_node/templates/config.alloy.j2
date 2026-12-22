@@ -1,0 +1,29 @@
+local.file_match "system_logs" {
+  path_targets = [
+    {"__path__" = "/var/log/auth.log", "log_type" = "auth", "host" = "{{ inventory_hostname }}"},
+    {"__path__" = "/var/log/syslog",   "log_type" = "syslog", "host" = "{{ inventory_hostname }}"},
+  ]
+}
+
+local.file_match "nginx_logs" {
+  path_targets = [
+    {"__path__" = "/var/log/nginx/access.log", "log_type" = "web_access", "host" = "{{ inventory_hostname }}"},
+    {"__path__" = "/var/log/nginx/error.log",  "log_type" = "web_error",  "host" = "{{ inventory_hostname }}"},
+  ]
+}
+
+loki.source.file "system_scrape" {
+  targets    = local.file_match.system_logs.targets
+  forward_to = [loki.write.central.receiver]
+}
+
+loki.source.file "nginx_scrape" {
+  targets    = local.file_match.nginx_logs.targets
+  forward_to = [loki.write.central.receiver]
+}
+
+loki.write "central" {
+  endpoint {
+    url = "http://{{ central_ip }}:{{ loki_port }}/loki/api/v1/push"
+  }
+}

@@ -1,0 +1,2 @@
+project_id      = "your-gcp-project-id"
+teammate_emails = ["teammate1@gmail.com", "teammate2@gmail.com"]
