@@ -1,9 +1,9 @@
-# GCP Monitoring Stack — Infrastructure as Code (Terraform + Ansible)
+# GCP Monitoring Stack (Terraform + Ansible)
 
-Automated provisioning and configuration for a 4-VM open-source monitoring and log centralization stack on Google Cloud Platform (`asia-southeast1-b`):
-- **`central-01` (`e2-medium`)**: Zabbix 7.4 Server + PostgreSQL, Grafana OSS (with Alexander Zobnin Zabbix plugin), Grafana Loki (persistent `/var/lib/loki`, `log_level: warn`, `rsyslog` spam filter), NGINX.
+Automated provisioning and configuration for a 4-VM open-source monitoring and log centralization stack on Google Cloud Platform:
+- **`central-01` (`e2-medium`)**: Zabbix 7.4 Server + PostgreSQL, Grafana OSS (with Alexander Zobnin Zabbix plugin), Grafana Loki, NGINX.
 - **`target-01`, `target-02`, `target-03` (`e2-micro`)**: NGINX web server, Zabbix 7.4 Agent 2, Grafana Alloy.
-- **Security**: SSH locked down strictly to GCP Identity-Aware Proxy (IAP `35.235.240.0/20`), project-level OS Login, and granular IAM bindings.
+- **Security**: SSH locked down strictly to GCP Identity-Aware Proxy
 
 ## Prerequisites
 1. Install **Terraform** (`>= 1.5.0`), **Ansible**, and the **Google Cloud SDK (`gcloud`)**.
